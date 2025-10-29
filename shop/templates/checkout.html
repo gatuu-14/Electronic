@@ -1,0 +1,292 @@
+{% extends 'base.html' %}
+{% block title %}Checkout - ElectroShop{% endblock %}
+{% block content %}
+
+<style>
+    .page-header {
+        text-align: center;
+        margin-bottom: 3rem;
+        position: relative;
+    }
+    
+    .page-header h2 {
+        font-weight: 700;
+        color: #2c3e50;
+        margin-bottom: 1rem;
+    }
+    
+    .page-header::after {
+        content: '';
+        position: absolute;
+        bottom: -10px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 80px;
+        height: 4px;
+        background: linear-gradient(90deg, #007bff, #00c6ff);
+        border-radius: 2px;
+    }
+    
+    .checkout-container {
+        max-width: 600px;
+        margin: 0 auto;
+    }
+    
+    .checkout-card {
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+        padding: 2rem;
+        margin-bottom: 2rem;
+    }
+    
+    .form-label {
+        font-weight: 600;
+        color: #2c3e50;
+        margin-bottom: 0.5rem;
+    }
+    
+    .form-control, .form-select {
+        border: 2px solid #e9ecef;
+        border-radius: 8px;
+        padding: 0.75rem 1rem;
+        transition: all 0.3s ease;
+        font-size: 1rem;
+    }
+    
+    .form-control:focus, .form-select:focus {
+        border-color: #007bff;
+        box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.1);
+        transform: translateY(-2px);
+    }
+    
+    .form-control:hover, .form-select:hover {
+        border-color: #007bff;
+    }
+    
+    textarea.form-control {
+        resize: vertical;
+        min-height: 100px;
+    }
+    
+    .payment-method {
+        display: flex;
+        gap: 1rem;
+        margin-top: 0.5rem;
+    }
+    
+    .payment-option {
+        flex: 1;
+        text-align: center;
+        padding: 1rem;
+        border: 2px solid #e9ecef;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        background: white;
+    }
+    
+    .payment-option:hover {
+        border-color: #007bff;
+        transform: translateY(-2px);
+    }
+    
+    .payment-option.selected {
+        border-color: #007bff;
+        background: linear-gradient(135deg, #f8f9ff, #e6f7ff);
+    }
+    
+    .payment-icon {
+        font-size: 2rem;
+        margin-bottom: 0.5rem;
+        color: #007bff;
+    }
+    
+    .payment-name {
+        font-weight: 600;
+        color: #2c3e50;
+        margin-bottom: 0.25rem;
+    }
+    
+    .payment-desc {
+        font-size: 0.875rem;
+        color: #6c757d;
+    }
+    
+    .btn-success {
+        background: linear-gradient(90deg, #28a745, #20c997);
+        border: none;
+        border-radius: 25px;
+        padding: 12px 40px;
+        font-weight: 600;
+        font-size: 1.1rem;
+        transition: all 0.3s ease;
+        width: 100%;
+        margin-top: 1rem;
+    }
+    
+    .btn-success:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 20px rgba(40, 167, 69, 0.3);
+    }
+    
+    .order-summary {
+        background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+        border-radius: 12px;
+        padding: 1.5rem;
+        margin-top: 2rem;
+    }
+    
+    .summary-title {
+        font-weight: 700;
+        color: #2c3e50;
+        margin-bottom: 1rem;
+        text-align: center;
+    }
+    
+    .summary-item {
+        display: flex;
+        justify-content: space-between;
+        padding: 0.5rem 0;
+        border-bottom: 1px solid #dee2e6;
+    }
+    
+    .summary-total {
+        display: flex;
+        justify-content: space-between;
+        padding: 1rem 0 0;
+        font-weight: 700;
+        font-size: 1.2rem;
+        color: #2c3e50;
+        border-top: 2px solid #007bff;
+    }
+    
+    .security-notice {
+        text-align: center;
+        color: #6c757d;
+        font-size: 0.875rem;
+        margin-top: 1rem;
+    }
+    
+    .security-notice i {
+        color: #28a745;
+        margin-right: 0.5rem;
+    }
+    
+    /* Responsive adjustments */
+    @media (max-width: 768px) {
+        .checkout-card {
+            padding: 1.5rem;
+            margin: 0 -1rem;
+            border-radius: 0;
+            box-shadow: none;
+        }
+        
+        .payment-method {
+            flex-direction: column;
+        }
+        
+        .btn-success {
+            padding: 1rem 2rem;
+        }
+    }
+</style>
+
+<div class="page-header">
+    <h2>Checkout</h2>
+    <p class="text-muted">Complete your purchase securely</p>
+</div>
+
+<div class="checkout-container">
+    <div class="checkout-card">
+        <form method="post" id="checkoutForm">
+            {% csrf_token %}
+            
+            <div class="mb-4">
+                <label for="name" class="form-label">Full Name</label>
+                <input type="text" name="name" class="form-control" placeholder="Enter your full name" required>
+            </div>
+
+            <div class="mb-4">
+                <label for="address" class="form-label">Delivery Address</label>
+                <textarea name="address" class="form-control" rows="3" placeholder="Enter your complete delivery address" required></textarea>
+            </div>
+
+            <div class="mb-4">
+                <label class="form-label">Payment Method</label>
+                <div class="payment-method">
+                    <div class="payment-option" onclick="selectPayment('mpesa')">
+                        <div class="payment-icon">
+                            <i class="fas fa-mobile-alt"></i>
+                        </div>
+                        <div class="payment-name">M-Pesa</div>
+                        <div class="payment-desc">Mobile Money</div>
+                    </div>
+                    <div class="payment-option" onclick="selectPayment('credit_card')">
+                        <div class="payment-icon">
+                            <i class="far fa-credit-card"></i>
+                        </div>
+                        <div class="payment-name">Credit Card</div>
+                        <div class="payment-desc">Visa, Mastercard</div>
+                    </div>
+                </div>
+                <select name="payment" class="form-select mt-3" id="paymentSelect" required style="display: none;">
+                    <option value="">Select payment method</option>
+                    <option value="mpesa">M-Pesa</option>
+                    <option value="credit_card">Credit Card</option>
+                </select>
+            </div>
+
+            <!-- Order Summary (you can dynamically populate this) -->
+            <div class="order-summary">
+                <div class="summary-title">Order Summary</div>
+                <div class="summary-item">
+                    <span>Items Total:</span>
+                    <span>${{ total|default:"0.00" }}</span>
+                </div>
+                <div class="summary-item">
+                    <span>Shipping:</span>
+                    <span>$5.00</span>
+                </div>
+                <div class="summary-item">
+                    <span>Tax:</span>
+                    <span>$2.50</span>
+                </div>
+                <div class="summary-total">
+                    <span>Total:</span>
+                    <span>${{ total|add:"7.5"|default:"7.50" }}</span>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-success">
+                <i class="fas fa-lock me-2"></i>Complete Purchase
+            </button>
+            
+            <div class="security-notice">
+                <i class="fas fa-shield-alt"></i>Your payment information is secure and encrypted
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function selectPayment(method) {
+        // Update visual selection
+        document.querySelectorAll('.payment-option').forEach(option => {
+            option.classList.remove('selected');
+        });
+        event.currentTarget.classList.add('selected');
+        
+        // Update hidden select field
+        const select = document.getElementById('paymentSelect');
+        select.value = method;
+    }
+    
+    // Initialize form
+    document.addEventListener('DOMContentLoaded', function() {
+        // Select first payment option by default
+        document.querySelector('.payment-option').click();
+    });
+</script>
+
+{% endblock %}
